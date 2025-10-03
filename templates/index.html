@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Stock Plot - {{ asset_type }}</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+</head>
+<body>
+    <h1>Live Plot for {{ asset_type }}</h1>
+    <div id="plot">
+        {{ plot_div|safe }}
+    </div>
+
+    
+    
+    
+  <script type="text/javascript">
+      var socket = io.connect(location.protocol + '//' + document.domain + ':' + location.port);
+
+      socket.on('connect', function() {
+          console.log('Successfully connected to the WebSocket server!');
+      });
+
+      socket.on('update_data', function(data) {
+          console.log('Received update_data event. Raw data string length:', data.length);
+          
+          var plot_data;
+          try {
+              plot_data = JSON.parse(data);
+          } catch (e) {
+              console.error("JSON Parse Error:", e);
+              console.error("Offending raw data string:", data);
+              return; 
+          }
+          
+          var graphDiv = document.getElementById('plot');
+
+
+          var traces = [{
+              x: plot_data.x,
+              open: plot_data.open,
+              high: plot_data.high,
+              low: plot_data.low,
+              close: plot_data.close,
+              type: 'candlestick',
+              name: 'Market Data',
+              increasing: {line: {color: '#17BECF'}}, 
+              decreasing: {line: {color: '#7F7F7F'}}
+          }, {
+              x: plot_data.x,
+              y: plot_data.sma_20,
+              type: 'scatter',
+              mode: 'lines',
+              name: 'SMA 20',
+              line: {color: 'blue', width: 1} 
+          }, {
+              x: plot_data.x,
+              y: plot_data.bb_high,
+              type: 'scatter',
+              mode: 'lines',
+              name: 'Bollinger High',
+              line: {color: 'orange', width: 1}
+          }, {
+              x: plot_data.x,
+              y: plot_data.bb_low,
+              type: 'scatter',
+              mode: 'lines',
+              name: 'Bollinger Low',
+              line: {color: 'orange', width: 1}
+          }];
+
+          var layout = {
+              title: '{{ plot_title }} - Last Updated: ' + new Date().toLocaleTimeString(),
+              yaxis: { title: 'Price (USD)' },
+              xaxis: { 
+                  rangeslider: { visible: true },
+                  autorange: true 
+              }
+          };
+
+
+          Plotly.react(graphDiv, traces, layout);
+          console.log('Plot updated successfully!');
+      });
+  </script>
+
+  
+
+  
+
+  
+</body>
+</html>

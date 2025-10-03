@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stock-plot-ingress
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /nasdaq(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: nasdaq-plot-service
+            port:
+              number: 80
+      - path: /crypto(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: crypto-plot-service
+            port:
+              number: 80

@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nasdaq-plot-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nasdaq-plot
+  template:
+    metadata:
+      labels:
+        app: nasdaq-plot
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+      containers:
+      - name: nasdaq-plot-container
+        image: ghcr.io/h3cth0r/live-stonks-s-n-p:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: ASSET_TYPE
+          value: "NASDAQ"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crypto-plot-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crypto-plot
+  template:
+    metadata:
+      labels:
+        app: crypto-plot
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+      containers:
+      - name: crypto-plot-container
+        image: ghcr.io/h3cth0r/live-stonks-s-n-p:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: ASSET_TYPE
+          value: "CRYPTO"
